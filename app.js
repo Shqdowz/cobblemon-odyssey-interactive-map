@@ -1,0 +1,207 @@
+(() => {
+  // size of the map picture the tiles were cut from (tools/tiles.py prints this)
+  const MAP = { width: 6268, height: 5402, tileSize: 512, levels: 4 };
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // lowercase, strip accents and punctuation, so "poke ball" finds "Poké Ball"
+  const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const DATA = window.POKELOOT_DATA || {};
+
+  // ---------- world <-> map pixel ----------
+  const cal = DATA.map?.calibration || [];
+  let toPixel = (x, z) => [x, z], toWorld = (px, py) => [px, py];
+  if (cal.length >= 2) {
+    const [a, b] = cal;
+    let sx = (b.pixel[0] - a.pixel[0]) / (b.world[0] - a.world[0]);
+    let sz = (b.pixel[1] - a.pixel[1]) / (b.world[1] - a.world[1]);
+    if (!isFinite(sx) || !sx) sx = sz;            // both spots on one line: assume square blocks
+    if (!isFinite(sz) || !sz) sz = sx;
+    if (!isFinite(sx) || !sx) sx = sz = 1;
+    toPixel = (x, z) => [a.pixel[0] + (x - a.world[0]) * sx, a.pixel[1] + (z - a.world[1]) * sz];
+    toWorld = (px, py) => [a.world[0] + (px - a.pixel[0]) / sx, a.world[1] + (py - a.pixel[1]) / sz];
+  }
+  // Leaflet's flat map: latLng(-y, x) in picture pixels
+  const pxToLL = (px, py) => L.latLng(-py, px);
+  const llToPx = ll => [ll.lng, -ll.lat];
+
+  // ---------- data ----------
+  const entries = (DATA.pokeloot || []).map((p, i) => ({
+    area: p.area || '',
+    coords: Array.isArray(p.coords) ? p.coords : [],
+    note: p.note || '',
+    loot: String(p.loot || ''),
+    amount: Math.max(1, Number(p.amount) || 1),
+    ball: p.ball === 'gold' ? 'gold' : 'red',
+    // picture, if any, is images/<x>_<y>_<z>.jpg
+    image: Array.isArray(p.coords) ? `images/${p.coords.join('_')}.jpg` : '',
+    hay: fold(p.loot),
+    n: i,
+  })).filter(e => e.loot);
+
+  const counts = new Map();
+  for (const e of entries) counts.set(e.loot, (counts.get(e.loot) || 0) + 1);
+  const items = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+
+  // ---------- map ----------
+  const map = L.map('map', {
+    crs: L.CRS.Simple, minZoom: -MAP.levels, maxZoom: 2, zoomSnap: 0.25, zoomDelta: 0.5,
+    attributionControl: false, zoomControl: false,
+  });
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  const bounds = L.latLngBounds(pxToLL(0, MAP.height), pxToLL(MAP.width, 0));
+  L.tileLayer('tiles/{z}/{x}/{y}.webp', {
+    tileSize: MAP.tileSize, zoomOffset: MAP.levels, noWrap: true, bounds,
+    minNativeZoom: -MAP.levels, maxNativeZoom: 0, minZoom: -MAP.levels, maxZoom: 2,
+  }).addTo(map);
+  const wide = () => !matchMedia('(max-width: 620px)').matches;
+  map.fitBounds(bounds, wide() ? { paddingTopLeft: [380, 0] } : { paddingTopLeft: [0, 120] });
+  map.setMaxBounds(bounds.pad(0.3));
+
+  const xyzHtml = c => ['X', 'Y', 'Z'].map((k, i) => c[i] != null ? `<span><i>${k}</i>${esc(c[i])}</span>` : '').join('');
+  const lootHtml = e => `<span class="pill">${esc(e.loot)}${e.amount > 1 ? ` <b>×${e.amount}</b>` : ''}</span>`;
+
+  const icon = (e, on) => L.divIcon({ className: `pin ${e.ball}${on ? ' on' : ''}`, html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] });
+
+  // A pin's popup is built once and reused, so its picture keeps loading/showing
+  // when Leaflet redraws the popup.
+  function popupEl(e) {
+    if (e.popEl) return e.popEl;
+    const d = document.createElement('div');
+    d.className = 'pop';
+    d.innerHTML = `
+      <h3>${esc(e.area)}</h3>
+      <div class="row">${lootHtml(e)}</div>
+      <div class="row xyz">${xyzHtml(e.coords)}</div>
+      <p class="lnote">${esc(e.note)}</p>
+      ${e.image ? `<button class="shot" type="button" data-img="${esc(e.image)}" title="View larger" hidden><img alt="Screenshot of this pokeloot"></button>` : ''}
+      <div class="row"><button class="btn small" type="button" data-copy="${e.n}">Copy coords</button></div>`;
+    // look for images/x_y_z.jpg: show it if it exists, drop the slot if it doesn't
+    const shot = d.querySelector('.shot');
+    if (shot) {
+      const img = shot.querySelector('img');
+      const refit = () => e.marker?.getPopup()?.update();
+      img.onload = () => { shot.hidden = false; refit(); };
+      img.onerror = () => { shot.remove(); refit(); };
+      img.src = e.image;
+    }
+    return (e.popEl = d);
+  }
+
+  for (const e of entries) {
+    const [x, , z] = e.coords;
+    if (x == null || z == null) continue;
+    e.ll = pxToLL(...toPixel(+x, +z));
+    e.marker = L.marker(e.ll, { icon: icon(e, false), title: `${e.loot} · ${e.area}`, riseOnHover: true })
+      .bindPopup(() => popupEl(e), { maxWidth: 320, minWidth: 240 })
+      .on('popupopen', () => select(e))
+      .on('popupclose', () => select(null));
+  }
+
+  // ---------- search ----------
+  let q = '', selected = null, fitTimer;
+
+  function select(e) {
+    if (selected?.marker) selected.marker.setIcon(icon(selected, false));
+    selected = e;
+    if (e?.marker) e.marker.setIcon(icon(e, true));
+    for (const b of document.querySelectorAll('.res')) b.classList.toggle('on', e != null && +b.dataset.n === e.n);
+  }
+
+  function render(fit) {
+    const nq = fold(q);
+    const rows = nq ? entries.filter(e => e.hay.includes(nq)) : entries;
+
+    for (const e of entries) if (e.marker) {
+      const show = !nq || e.hay.includes(nq);
+      if (show && !map.hasLayer(e.marker)) e.marker.addTo(map);
+      if (!show && map.hasLayer(e.marker)) map.removeLayer(e.marker);
+    }
+
+    $('#info').innerHTML = nq
+      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)}`
+      : `<strong>${entries.length}</strong> pokeloot on the map. Search an item to filter.`;
+
+    $('#list').innerHTML = !nq ? '' : rows.length ? rows.map(e => `
+      <li><button class="res" type="button" data-n="${e.n}">
+        <span class="top-line"><h3>${esc(e.area)}</h3>${lootHtml(e)}</span>
+        <span class="xyz">${xyzHtml(e.coords)}</span>
+        <span class="lnote">${esc(e.note)}</span>
+      </button></li>`).join('')
+      : `<li class="empty"><strong>Nothing found</strong>No pokeloot holds an item matching “${esc(q)}”.</li>`;
+
+    for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', fold(c.dataset.item) === nq);
+
+    clearTimeout(fitTimer);
+    if (fit) fitTimer = setTimeout(() => {
+      const pts = rows.filter(e => e.ll).map(e => e.ll);
+      if (nq && pts.length) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: wide() ? [420, 60] : [40, 260], paddingBottomRight: [60, 60], maxZoom: -1, duration: 0.6 });
+    }, 350);
+  }
+
+  $('#itemlist').innerHTML = items.map(i => `<option value="${esc(i)}">`).join('');
+  $('#chips').innerHTML = [...items].sort((a, b) => counts.get(b) - counts.get(a)).slice(0, 12)
+    .map(i => `<button class="chip" type="button" data-item="${esc(i)}" aria-pressed="false">${esc(i)} <b>${counts.get(i)}</b></button>`).join('');
+  $('#notice').hidden = !!DATA.map?.calibrated;
+
+  $('#q').addEventListener('input', () => { q = $('#q').value.trim(); render(true); });
+
+  // ---------- clicks ----------
+  const toast = msg => {
+    const t = $('#toast');
+    t.textContent = msg; t.style.opacity = 1;
+    clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.opacity = 0), 1800);
+  };
+  const copy = async text => {
+    try { await navigator.clipboard.writeText(text); toast(`Copied ${text}`); } catch { toast(text); }
+  };
+
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.item != null) {
+      q = fold(q) === fold(b.dataset.item) ? '' : b.dataset.item;
+      $('#q').value = q;
+      render(true);
+    }
+    if (b.dataset.copy != null) copy(entries.find(e => e.n === +b.dataset.copy).coords.join(' '));
+    if (b.dataset.img != null) openLightbox(b.dataset.img);
+    if (b.id === 'lightbox') closeLightbox();
+    if (b.classList.contains('res')) {
+      const e = entries.find(x => x.n === +b.dataset.n);
+      if (!e?.marker) return;
+      map.flyTo(e.ll, Math.max(map.getZoom(), -1), { duration: 0.6 });
+      map.once('moveend', () => e.marker.openPopup());
+      if (!wide()) setFold(false);
+    }
+  });
+
+  // ---------- full-size picture ----------
+  function openLightbox(src) {
+    $('#lightbox img').src = src;
+    $('#lightbox').hidden = false;
+    $('#lightbox').focus();
+  }
+  function closeLightbox() {
+    $('#lightbox').hidden = true;
+    $('#lightbox img').removeAttribute('src');
+  }
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#lightbox').hidden) closeLightbox(); });
+
+  function setFold(open) {
+    $('#fold').setAttribute('aria-expanded', open);
+    $('#fold').title = open ? 'Hide list' : 'Show list';
+    $('#sidebody').hidden = !open;
+  }
+  $('#fold').addEventListener('click', () => setFold($('#fold').getAttribute('aria-expanded') !== 'true'));
+
+  // live X / Z under the cursor (plus the map pixel while the map isn't calibrated)
+  map.on('mousemove', ev => {
+    const [px, py] = llToPx(ev.latlng).map(Math.round);
+    const [wx, wz] = toWorld(px, py).map(Math.round);
+    $('#readout').textContent = `X ${wx}  Z ${wz}` + (DATA.map?.calibrated ? '' : `   ·   pixel ${px}, ${py}`);
+  });
+  map.on('mouseout', () => { $('#readout').textContent = ''; });
+
+  render(false);
+})();
