@@ -30,6 +30,7 @@
     area: p.area || '',
     coords: Array.isArray(p.coords) ? p.coords : [],
     note: p.note || '',
+    id: Array.isArray(p.coords) ? p.coords.join('_') : `n${i}`,   // what "collected" is saved under
     loot: String(p.loot || ''),
     amount: Math.max(1, Number(p.amount) || 1),
     ball: p.ball === 'gold' ? 'gold' : 'red',
@@ -61,7 +62,25 @@
   const xyzHtml = c => ['X', 'Y', 'Z'].map((k, i) => c[i] != null ? `<span><i>${k}</i>${esc(c[i])}</span>` : '').join('');
   const lootHtml = e => `<span class="pill">${esc(e.loot)}${e.amount > 1 ? ` <b>×${e.amount}</b>` : ''}</span>`;
 
-  const icon = (e, on) => L.divIcon({ className: `pin ${e.ball}${on ? ' on' : ''}`, html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] });
+  // ---------- collected (saved in this browser) ----------
+  const KEY = 'odyssey-pokeloot-collected';
+  const collected = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } })();
+  const isDone = e => collected.has(e.id);
+  function toggleCollected(e) {
+    isDone(e) ? collected.delete(e.id) : collected.add(e.id);
+    try { localStorage.setItem(KEY, JSON.stringify([...collected])); } catch {}
+    e.marker?.setIcon(icon(e, selected === e));
+    const b = e.popEl?.querySelector('[data-collect]');
+    if (b) setCollectBtn(b, e);
+    render(false);
+  }
+  function setCollectBtn(b, e) {
+    b.textContent = isDone(e) ? '✓ Collected' : 'Mark as collected';
+    b.setAttribute('aria-pressed', isDone(e));
+    b.title = isDone(e) ? 'Click to unmark' : '';
+  }
+
+  const icon = (e, on) => L.divIcon({ className: `pin ${e.ball}${on ? ' on' : ''}${isDone(e) ? ' done' : ''}`, html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] });
 
   // A pin's popup is built once and reused, so its picture keeps loading/showing
   // when Leaflet redraws the popup.
@@ -75,7 +94,11 @@
       <div class="row xyz">${xyzHtml(e.coords)}</div>
       <p class="lnote">${esc(e.note)}</p>
       ${e.image ? `<button class="shot" type="button" data-img="${esc(e.image)}" title="View larger" hidden><img alt="Screenshot of this pokeloot"></button>` : ''}
-      <div class="row"><button class="btn small" type="button" data-copy="${e.n}">Copy coords</button></div>`;
+      <div class="row">
+        <button class="btn small collect" type="button" data-collect="${e.n}"></button>
+        <button class="btn small" type="button" data-copy="${e.n}">Copy coords</button>
+      </div>`;
+    setCollectBtn(d.querySelector('[data-collect]'), e);
     // look for images/x_y_z.jpg: show it if it exists, drop the slot if it doesn't
     const shot = d.querySelector('.shot');
     if (shot) {
@@ -118,13 +141,14 @@
       if (!show && map.hasLayer(e.marker)) map.removeLayer(e.marker);
     }
 
+    const done = rows.filter(isDone).length;
     $('#info').innerHTML = nq
-      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)}`
-      : `<strong>${entries.length}</strong> pokeloot on the map. Search an item to filter.`;
+      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)} · ${done} collected`
+      : `<strong>${entries.length}</strong> pokeloot on the map · ${done} collected. Search an item to filter.`;
 
     $('#list').innerHTML = !nq ? '' : rows.length ? rows.map(e => `
-      <li><button class="res" type="button" data-n="${e.n}">
-        <span class="top-line"><h3>${esc(e.area)}</h3>${lootHtml(e)}</span>
+      <li><button class="res${isDone(e) ? ' done' : ''}${selected === e ? ' on' : ''}" type="button" data-n="${e.n}">
+        <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
         <span class="xyz">${xyzHtml(e.coords)}</span>
         <span class="lnote">${esc(e.note)}</span>
       </button></li>`).join('')
@@ -139,7 +163,6 @@
     }, 350);
   }
 
-  $('#itemlist').innerHTML = items.map(i => `<option value="${esc(i)}">`).join('');
   $('#chips').innerHTML = [...items].sort((a, b) => counts.get(b) - counts.get(a)).slice(0, 12)
     .map(i => `<button class="chip" type="button" data-item="${esc(i)}" aria-pressed="false">${esc(i)} <b>${counts.get(i)}</b></button>`).join('');
   $('#notice').hidden = !!DATA.map?.calibrated;
@@ -164,6 +187,7 @@
       $('#q').value = q;
       render(true);
     }
+    if (b.dataset.collect != null) toggleCollected(entries.find(e => e.n === +b.dataset.collect));
     if (b.dataset.copy != null) copy(entries.find(e => e.n === +b.dataset.copy).coords.join(' '));
     if (b.dataset.img != null) openLightbox(b.dataset.img);
     if (b.id === 'lightbox') closeLightbox();
