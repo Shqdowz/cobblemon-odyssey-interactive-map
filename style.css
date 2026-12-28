@@ -74,6 +74,8 @@ button, input { font: inherit; color: inherit; }
   border-radius: 50%; background: #e8f0f4; box-shadow: 0 0 0 2px #06231f;
 }
 .pin:hover i { transform: scale(1.2); }
+.pin.done i { opacity: .25; }
+.pin.done.on i { opacity: .6; }
 .pin.on i { transform: scale(1.35); box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* popups */
@@ -148,6 +150,9 @@ button, input { font: inherit; color: inherit; }
 .res:hover, .res.on { background: var(--panel-2); border-color: var(--line); }
 .res .top-line { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .res h3 { font-size: 0.975rem; font-weight: 600; overflow-wrap: anywhere; }
+.res h3 small { font-size: 0.75rem; font-weight: 500; color: var(--accent); margin-left: 6px; }
+.res.done > :not(.top-line), .res.done .pill { opacity: .45; }
+.collect[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 .pill {
   display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; white-space: nowrap;
