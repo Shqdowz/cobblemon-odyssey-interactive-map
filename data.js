@@ -325,5 +325,7 @@ window.POKELOOT_DATA = {
     { area: "Unown Ruins", coords: [-1169, 35, -2462], note: "Entrance at -1170 177 -2574", loot: "Ice Shard", ball: "gold" },
     { area: "Unown Ruins", coords: [-1220, 13, -2311], note: "Entrance at -1051 130 -2311", loot: "Fire Fang", ball: "gold" },
     { area: "Unown Ruins", coords: [-191, 33, -628], note: "Entrance at -331 138 -628", loot: "Healing Wish", ball: "gold" },
+
+    { area: "Victory Road", coords: [-48, 157, 1703], note: "Use the launcher at 75 84 1685", loot: "HP Up", amount: 2 },
   ],
 };
