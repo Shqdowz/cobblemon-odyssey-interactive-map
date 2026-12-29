@@ -366,6 +366,10 @@ window.POKELOOT_DATA = {
     { area: "Solsticity - Cemetery", coords: [-267, 123, 639], loot: "Poison Gem" },
     { area: "Solsticity - Cemetery", coords: [-295, 128, 609], loot: "Ominous Wind", ball: "gold" },
 
+    { area: "Solsticity - Lake", coords: [-900, 74, 41], loot: "Mystic Water" },
+    { area: "Solsticity - Lake", coords: [-1124, 70, -109], loot: "Water Stone" },
+    { area: "Solsticity - Lake", coords: [-961, 70, -213], note: "Entrance at -1022 72 -167", loot: "Fake Tears", ball: "gold" },
+
     { area: "Solsticity - Marina", coords: [-826, 72, 899], loot: "Poké Ball", amount: 4 },
     { area: "Solsticity - Marina", coords: [-867, 67, 954], note: "Requires Monolith badge", loot: "Premier Ball", amount: 3 },
     { area: "Solsticity - Marina", coords: [-822, 75, 1008], note: "Requires Monolith badge", loot: "Resist Feather", amount: 8 },
