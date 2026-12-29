@@ -40,9 +40,9 @@
     n: i,
   })).filter(e => e.loot);
 
-  const counts = new Map();
-  for (const e of entries) counts.set(e.loot, (counts.get(e.loot) || 0) + 1);
-  const items = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+  // areas in the order they first appear in data.js
+  const areaNames = [...new Set(entries.map(e => e.area))];
+  const pct = (n, total) => total ? Math.floor(n / total * 100) : 0;
 
   // ---------- map ----------
   const map = L.map('map', {
@@ -96,6 +96,10 @@
   for (const g of groups.values()) g.all.sort((a, b) => +b.coords[1] - +a.coords[1]);   // highest first
 
   let q = '', selected = null, fitTimer;
+  // chosen area, remembered in this browser
+  const AREA_KEY = 'odyssey-pokeloot-area';
+  let area = (() => { try { return localStorage.getItem(AREA_KEY) || ''; } catch { return ''; } })();
+  if (!areaNames.includes(area)) area = '';
 
   // The pin shows only the pokeloot that match the search: a number when there are
   // several, split red/gold when they differ, faded once all of them are collected.
@@ -174,9 +178,32 @@
     for (const b of document.querySelectorAll('.res')) b.classList.toggle('on', g != null && entries[+b.dataset.i]?.group === g);
   }
 
+  // area picker + progress (x/y, %) for the chosen area, or for everything
+  function renderArea() {
+    const stat = list => ({ c: list.filter(isDone).length, n: list.length });
+    const opt = (value, label, st) => {
+      const on = value === area, p = st.n ? st.c / st.n * 100 : 0;
+      return `<li role="option" aria-selected="${on}"><button class="opt${on ? ' on' : ''}${st.n && st.c === st.n ? ' full' : ''}" type="button" data-area="${esc(value)}" style="--p:${p}%">
+        <span class="o-name">${esc(label)}</span><span class="o-n">${st.c}/${st.n} · ${pct(st.c, st.n)}%</span></button></li>`;
+    };
+    $('#area-list').innerHTML = opt('', 'All areas', stat(entries)) +
+      areaNames.map(a => opt(a, a, stat(entries.filter(e => e.area === a)))).join('');
+    $('#area-label').textContent = area || 'All areas';
+
+    const list = area ? entries.filter(e => e.area === area) : entries;
+    const st = stat(list);
+    $('#prog').innerHTML = `
+      <span class="a-top"><span class="a-name">${area ? esc(area) : 'All areas'}</span><span class="a-pct">${pct(st.c, st.n)}%</span></span>
+      <span class="a-bot">${area
+        ? `<span class="segs">${list.map(e => `<i class="${e.ball}${isDone(e) ? ' on' : ''}"></i>`).join('')}</span>`
+        : `<span class="bar"><i style="width:${st.n ? st.c / st.n * 100 : 0}%"></i></span>`}<span class="a-n">${st.c}/${st.n}</span></span>`;
+    $('#prog').setAttribute('aria-label', `${area || 'All areas'}: ${st.c} of ${st.n} pokeloot collected, ${pct(st.c, st.n)}%`);
+  }
+
   function render(fit) {
     const nq = fold(q);
-    const match = e => !nq || e.hay.includes(nq);
+    const inArea = e => !area || e.area === area;
+    const match = e => inArea(e) && (!nq || e.hay.includes(nq));
     const rows = entries.filter(match);
 
     for (const g of groups.values()) {
@@ -188,33 +215,67 @@
       if (g.marker.isPopupOpen() && before.length !== g.shown.length) g.marker.getPopup().update();
     }
 
+    renderArea();
+
+    const where = area ? ` in ${esc(area)}` : '';
     const done = rows.filter(isDone).length;
     $('#info').innerHTML = nq
-      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)} · ${done} collected`
-      : `<strong>${entries.length}</strong> pokeloot on the map · ${done} collected. Search an item to filter.`;
+      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)}${where} · ${done} collected`
+      : area ? `<strong>${rows.length}</strong> pokeloot${where}. Search an item to filter.`
+      : `<strong>${entries.length}</strong> pokeloot on the map. Search an item to filter.`;
 
-    $('#list').innerHTML = !nq ? '' : rows.length ? rows.map(e => `
+    // most common items, counted within the chosen area
+    const counts = new Map();
+    for (const e of entries) if (inArea(e)) counts.set(e.loot, (counts.get(e.loot) || 0) + 1);
+    $('#chips').innerHTML = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b)).slice(0, 12)
+      .map(i => `<button class="chip" type="button" data-item="${esc(i)}" aria-pressed="${fold(i) === nq}">${esc(i)} <b>${counts.get(i)}</b></button>`).join('');
+
+    $('#list').innerHTML = !nq && !area ? '' : rows.length ? rows.map(e => `
       <li><button class="res${isDone(e) ? ' done' : ''}${selected && selected === e.group ? ' on' : ''}" type="button" data-i="${entries.indexOf(e)}">
         <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
         <span class="xyz">${xyzHtml(e.coords)}</span>
         <span class="lnote">${esc(e.note)}</span>
       </button></li>`).join('')
-      : `<li class="empty"><strong>Nothing found</strong>No pokeloot holds an item matching “${esc(q)}”.</li>`;
-
-    for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', fold(c.dataset.item) === nq);
+      : `<li class="empty"><strong>Nothing found</strong>No pokeloot${where} holds an item matching “${esc(q)}”.</li>`;
 
     clearTimeout(fitTimer);
     if (fit) fitTimer = setTimeout(() => {
       const pts = rows.filter(e => e.ll).map(e => e.ll);
-      if (nq && pts.length) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: wide() ? [420, 60] : [40, 260], paddingBottomRight: [60, 60], maxZoom: -1, duration: 0.6 });
+      if ((nq || area) && pts.length) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: wide() ? [420, 60] : [40, 260], paddingBottomRight: [60, 60], maxZoom: -1, duration: 0.6 });
     }, 350);
   }
 
-  $('#chips').innerHTML = [...items].sort((a, b) => counts.get(b) - counts.get(a)).slice(0, 12)
-    .map(i => `<button class="chip" type="button" data-item="${esc(i)}" aria-pressed="false">${esc(i)} <b>${counts.get(i)}</b></button>`).join('');
   $('#notice').hidden = !!DATA.map?.calibrated;
 
   $('#q').addEventListener('input', () => { q = $('#q').value.trim(); render(true); });
+  // ---------- area dropdown ----------
+  const openPicker = open => {
+    $('#area-list').hidden = !open;
+    $('#area-btn').setAttribute('aria-expanded', open);
+    if (open) ($('#area-list .opt.on') || $('#area-list .opt'))?.focus({ preventScroll: true });
+    if (open) $('#area-list .opt.on')?.scrollIntoView({ block: 'nearest' });
+  };
+  $('#area-btn').addEventListener('click', () => openPicker($('#area-list').hidden));
+  $('#area-list').addEventListener('click', ev => {
+    const o = ev.target.closest('.opt');
+    if (!o) return;
+    area = o.dataset.area;
+    try { localStorage.setItem(AREA_KEY, area); } catch {}
+    openPicker(false);
+    $('#area-btn').focus();
+    render(true);
+  });
+  $('#area-list').addEventListener('keydown', ev => {
+    const opts = [...document.querySelectorAll('#area-list .opt')];
+    const i = opts.indexOf(document.activeElement);
+    const go = j => { ev.preventDefault(); opts[Math.max(0, Math.min(opts.length - 1, j))]?.focus(); };
+    if (ev.key === 'ArrowDown') go(i + 1);
+    if (ev.key === 'ArrowUp') go(i - 1);
+    if (ev.key === 'Home') go(0);
+    if (ev.key === 'End') go(opts.length - 1);
+    if (ev.key === 'Escape') { ev.stopPropagation(); openPicker(false); $('#area-btn').focus(); }
+  });
+  document.addEventListener('click', ev => { if (!ev.target.closest('.picker')) openPicker(false); });
 
   // ---------- clicks ----------
   const toast = msg => {
