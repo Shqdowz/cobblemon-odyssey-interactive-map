@@ -227,12 +227,6 @@
       : area ? `<strong>${rows.length}</strong> pokeloot${where}. Search an item to filter.`
       : `<strong>${entries.length}</strong> pokeloot on the map. Search an item to filter.`;
 
-    // most common items, counted within the chosen area
-    const counts = new Map();
-    for (const e of entries) if (inArea(e)) counts.set(e.loot, (counts.get(e.loot) || 0) + 1);
-    $('#chips').innerHTML = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b)).slice(0, 12)
-      .map(i => `<button class="chip" type="button" data-item="${esc(i)}" aria-pressed="${fold(i) === nq}">${esc(i)} <b>${counts.get(i)}</b></button>`).join('');
-
     $('#list').innerHTML = !nq && !area ? '' : rows.length ? rows.map(e => `
       <li><button class="res${isDone(e) ? ' done' : ''}${selected && selected === e.group ? ' on' : ''}" type="button" data-i="${entries.indexOf(e)}">
         <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
@@ -247,13 +241,17 @@
 
   // Zoom so every given pin fits in the part of the map the side panel doesn't cover:
   // right of the panel on wide screens, below it on phones.
+  const freeTopLeft = pad => {
+    const m = $('#map').getBoundingClientRect(), side = $('#side').getBoundingClientRect();
+    return wide() ? [Math.max(pad, side.right - m.left + pad), pad] : [pad, Math.max(pad, side.bottom - m.top + pad)];
+  };
+  // "All areas": back to the whole map, beside the panel
+  const showWholeMap = () => map.flyToBounds(bounds, { paddingTopLeft: freeTopLeft(0), duration: 0.7 });
+
   function fitTo(pts) {
     if (!pts.length) return;
-    const m = $('#map').getBoundingClientRect(), side = $('#side').getBoundingClientRect();
     const pad = 48;
-    const topLeft = wide()
-      ? [Math.max(pad, side.right - m.left + pad), pad]
-      : [pad, Math.max(pad, side.bottom - m.top + pad)];
+    const topLeft = freeTopLeft(pad);
     // several pins: zoom as far as they fit (up to the map's max); a single pin: stop at full detail
     map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: topLeft, paddingBottomRight: [pad + 24, pad], maxZoom: pts.length > 1 ? map.getMaxZoom() : 0, duration: 0.7 });
   }
@@ -277,6 +275,7 @@
     openPicker(false);
     $('#area-btn').focus();
     render(true);
+    if (!area && !q) showWholeMap();
   });
   $('#area-list').addEventListener('keydown', ev => {
     const opts = [...document.querySelectorAll('#area-list .opt')];
@@ -303,11 +302,6 @@
   document.addEventListener('click', ev => {
     const b = ev.target.closest('button');
     if (!b) return;
-    if (b.dataset.item != null) {
-      q = fold(q) === fold(b.dataset.item) ? '' : b.dataset.item;
-      $('#q').value = q;
-      render(true);
-    }
     if (b.dataset.collect != null) toggleCollected(entries.find(e => e.n === +b.dataset.collect));
     if (b.dataset.copy != null) copy(entries.find(e => e.n === +b.dataset.copy).coords.join(' '));
     if (b.dataset.img != null) openLightbox(b.dataset.img);
