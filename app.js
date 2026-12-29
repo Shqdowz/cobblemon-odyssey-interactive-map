@@ -58,6 +58,9 @@
   const wide = () => !matchMedia('(max-width: 620px)').matches;
   map.fitBounds(bounds, wide() ? { paddingTopLeft: [380, 0] } : { paddingTopLeft: [0, 120] });
   map.setMaxBounds(bounds.pad(0.3));
+  // zoomed in past the picture's full detail: keep blocks sharp instead of blurry
+  const crisp = () => $('#map').classList.toggle('crisp', map.getZoom() > 0);
+  map.on('zoomend', crisp);
 
   const xyzHtml = c => ['X', 'Y', 'Z'].map((k, i) => c[i] != null ? `<span><i>${k}</i>${esc(c[i])}</span>` : '').join('');
   const lootHtml = e => `<span class="pill">${esc(e.loot)}${e.amount > 1 ? ` <b>×${e.amount}</b>` : ''}</span>`;
@@ -239,10 +242,20 @@
       : `<li class="empty"><strong>Nothing found</strong>No pokeloot${where} holds an item matching “${esc(q)}”.</li>`;
 
     clearTimeout(fitTimer);
-    if (fit) fitTimer = setTimeout(() => {
-      const pts = rows.filter(e => e.ll).map(e => e.ll);
-      if ((nq || area) && pts.length) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: wide() ? [420, 60] : [40, 260], paddingBottomRight: [60, 60], maxZoom: -1, duration: 0.6 });
-    }, 350);
+    if (fit) fitTimer = setTimeout(() => { if (nq || area) fitTo(rows.filter(e => e.ll).map(e => e.ll)); }, 350);
+  }
+
+  // Zoom so every given pin fits in the part of the map the side panel doesn't cover:
+  // right of the panel on wide screens, below it on phones.
+  function fitTo(pts) {
+    if (!pts.length) return;
+    const m = $('#map').getBoundingClientRect(), side = $('#side').getBoundingClientRect();
+    const pad = 48;
+    const topLeft = wide()
+      ? [Math.max(pad, side.right - m.left + pad), pad]
+      : [pad, Math.max(pad, side.bottom - m.top + pad)];
+    // several pins: zoom as far as they fit (up to the map's max); a single pin: stop at full detail
+    map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: topLeft, paddingBottomRight: [pad + 24, pad], maxZoom: pts.length > 1 ? map.getMaxZoom() : 0, duration: 0.7 });
   }
 
   $('#notice').hidden = !!DATA.map?.calibrated;

@@ -56,6 +56,7 @@ button, input { font: inherit; color: inherit; }
 .stage { position: relative; flex: 1; min-height: 0; }
 #map { position: absolute; inset: 0; background: #304a80; font: inherit; }
 .leaflet-container { background: #304a80; }
+#map.crisp .leaflet-tile { image-rendering: pixelated; }
 .leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--line) !important; }
 .leaflet-bar a:hover { background: var(--panel-2); color: var(--text); }
 .leaflet-bar { border: 1px solid var(--line) !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .35) !important; }
