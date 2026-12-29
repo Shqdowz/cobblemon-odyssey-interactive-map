@@ -76,6 +76,12 @@ button, input { font: inherit; color: inherit; }
 .pin:hover i { transform: scale(1.2); }
 .pin.done i { opacity: .25; }
 .pin.done.on i { opacity: .6; }
+.pin.mixed i { background: linear-gradient(transparent 0 44%, #06231f 44% 56%, #e8f0f4 56%), linear-gradient(90deg, #ff0000 50%, #ffff00 50%); }
+.pin b {
+  position: absolute; top: -10px; right: -16px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font: 700 11px/17px var(--font); text-align: center;
+  box-shadow: 0 0 0 2px #06231f; pointer-events: none;
+}
 .pin.on i { transform: scale(1.35); box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* popups */
@@ -89,6 +95,8 @@ button, input { font: inherit; color: inherit; }
 .pop .lnote { margin-top: 6px; }
 .pop .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .pop small { color: var(--muted); }
+.pop .stack-note { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+.pop.stacked section.pl { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 2px; }
 .shot {
   display: block; width: 100%; margin-top: 10px; padding: 0; border: 1px solid var(--line); border-radius: 8px;
   overflow: hidden; background: var(--bg); cursor: zoom-in;
