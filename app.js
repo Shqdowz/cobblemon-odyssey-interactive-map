@@ -69,9 +69,9 @@
   function toggleCollected(e) {
     isDone(e) ? collected.delete(e.id) : collected.add(e.id);
     try { localStorage.setItem(KEY, JSON.stringify([...collected])); } catch {}
-    e.marker?.setIcon(icon(e, selected === e));
-    const b = e.popEl?.querySelector('[data-collect]');
+    const b = e.secEl?.querySelector('[data-collect]');
     if (b) setCollectBtn(b, e);
+    refreshIcon(e.group);
     render(false);
   }
   function setCollectBtn(b, e) {
@@ -80,16 +80,45 @@
     b.title = isDone(e) ? 'Click to unmark' : '';
   }
 
-  const icon = (e, on) => L.divIcon({ className: `pin ${e.ball}${on ? ' on' : ''}${isDone(e) ? ' done' : ''}`, html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] });
+  // ---------- pins: one per X/Z spot ----------
+  // Pokeloot with the same X and Z (stacked at different heights) share one pin.
+  const groups = new Map();
+  for (const e of entries) {
+    const [x, , z] = e.coords;
+    if (x == null || z == null) continue;
+    const key = `${x},${z}`;
+    let g = groups.get(key);
+    if (!g) groups.set(key, g = { ll: pxToLL(...toPixel(+x, +z)), all: [], shown: [] });
+    g.all.push(e);
+    e.group = g;
+    e.ll = g.ll;
+  }
+  for (const g of groups.values()) g.all.sort((a, b) => +b.coords[1] - +a.coords[1]);   // highest first
 
-  // A pin's popup is built once and reused, so its picture keeps loading/showing
+  let q = '', selected = null, fitTimer;
+
+  // The pin shows only the pokeloot that match the search: a number when there are
+  // several, split red/gold when they differ, faded once all of them are collected.
+  function icon(g) {
+    const s = g.shown;
+    const balls = new Set(s.map(e => e.ball));
+    const cls = ['pin', balls.size > 1 ? 'mixed' : [...balls][0] || 'red'];
+    if (selected === g) cls.push('on');
+    if (s.length && s.every(isDone)) cls.push('done');
+    return L.divIcon({
+      className: cls.join(' '), html: `<i></i>${s.length > 1 ? `<b>${s.length}</b>` : ''}`,
+      iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10],
+    });
+  }
+  const refreshIcon = g => g?.marker?.setIcon(icon(g));
+
+  // One block per pokeloot, built once and reused, so its picture keeps loading/showing
   // when Leaflet redraws the popup.
-  function popupEl(e) {
-    if (e.popEl) return e.popEl;
-    const d = document.createElement('div');
-    d.className = 'pop';
+  function sectionEl(e) {
+    if (e.secEl) return e.secEl;
+    const d = document.createElement('section');
+    d.className = 'pl';
     d.innerHTML = `
-      <h3>${esc(e.area)}</h3>
       <div class="row">${lootHtml(e)}</div>
       <div class="row xyz">${xyzHtml(e.coords)}</div>
       <p class="lnote">${esc(e.note)}</p>
@@ -103,42 +132,60 @@
     const shot = d.querySelector('.shot');
     if (shot) {
       const img = shot.querySelector('img');
-      const refit = () => e.marker?.getPopup()?.update();
+      const refit = () => { if (e.group.marker?.isPopupOpen()) e.group.marker.getPopup().update(); };
       img.onload = () => { shot.hidden = false; refit(); };
       img.onerror = () => { shot.remove(); refit(); };
       img.src = e.image;
     }
-    return (e.popEl = d);
+    return (e.secEl = d);
   }
 
-  for (const e of entries) {
-    const [x, , z] = e.coords;
-    if (x == null || z == null) continue;
-    e.ll = pxToLL(...toPixel(+x, +z));
-    e.marker = L.marker(e.ll, { icon: icon(e, false), title: `${e.loot} · ${e.area}`, riseOnHover: true })
-      .bindPopup(() => popupEl(e), { maxWidth: 320, minWidth: 240 })
-      .on('popupopen', () => select(e))
+  function popupEl(g) {
+    const s = g.shown;
+    if (!g.popEl) g.popEl = document.createElement('div');
+    g.popEl.className = s.length > 1 ? 'pop stacked' : 'pop';
+    const head = document.createElement('h3');
+    head.textContent = s[0]?.area || '';
+    const parts = [head];
+    if (s.length > 1) {
+      const p = document.createElement('p');
+      p.className = 'stack-note';
+      p.textContent = `${s.length} pokeloot stacked here, highest first`;
+      parts.push(p);
+    }
+    g.popEl.replaceChildren(...parts, ...s.map(sectionEl));
+    return g.popEl;
+  }
+
+  for (const g of groups.values()) {
+    g.shown = g.all;
+    g.marker = L.marker(g.ll, { icon: icon(g), title: g.all.map(e => e.loot).join(' · '), riseOnHover: true })
+      .bindPopup(() => popupEl(g), { maxWidth: 320, minWidth: 240, maxHeight: 520 })
+      .on('popupopen', () => select(g))
       .on('popupclose', () => select(null));
   }
 
   // ---------- search ----------
-  let q = '', selected = null, fitTimer;
-
-  function select(e) {
-    if (selected?.marker) selected.marker.setIcon(icon(selected, false));
-    selected = e;
-    if (e?.marker) e.marker.setIcon(icon(e, true));
-    for (const b of document.querySelectorAll('.res')) b.classList.toggle('on', e != null && +b.dataset.n === e.n);
+  function select(g) {
+    const prev = selected;
+    selected = g;
+    refreshIcon(prev);
+    refreshIcon(g);
+    for (const b of document.querySelectorAll('.res')) b.classList.toggle('on', g != null && entries[+b.dataset.i]?.group === g);
   }
 
   function render(fit) {
     const nq = fold(q);
-    const rows = nq ? entries.filter(e => e.hay.includes(nq)) : entries;
+    const match = e => !nq || e.hay.includes(nq);
+    const rows = entries.filter(match);
 
-    for (const e of entries) if (e.marker) {
-      const show = !nq || e.hay.includes(nq);
-      if (show && !map.hasLayer(e.marker)) e.marker.addTo(map);
-      if (!show && map.hasLayer(e.marker)) map.removeLayer(e.marker);
+    for (const g of groups.values()) {
+      const before = g.shown;
+      g.shown = g.all.filter(match);
+      if (!g.shown.length) { if (map.hasLayer(g.marker)) map.removeLayer(g.marker); continue; }
+      if (!map.hasLayer(g.marker)) g.marker.addTo(map);
+      refreshIcon(g);
+      if (g.marker.isPopupOpen() && before.length !== g.shown.length) g.marker.getPopup().update();
     }
 
     const done = rows.filter(isDone).length;
@@ -147,7 +194,7 @@
       : `<strong>${entries.length}</strong> pokeloot on the map · ${done} collected. Search an item to filter.`;
 
     $('#list').innerHTML = !nq ? '' : rows.length ? rows.map(e => `
-      <li><button class="res${isDone(e) ? ' done' : ''}${selected === e ? ' on' : ''}" type="button" data-n="${e.n}">
+      <li><button class="res${isDone(e) ? ' done' : ''}${selected && selected === e.group ? ' on' : ''}" type="button" data-i="${entries.indexOf(e)}">
         <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
         <span class="xyz">${xyzHtml(e.coords)}</span>
         <span class="lnote">${esc(e.note)}</span>
@@ -192,10 +239,11 @@
     if (b.dataset.img != null) openLightbox(b.dataset.img);
     if (b.id === 'lightbox') closeLightbox();
     if (b.classList.contains('res')) {
-      const e = entries.find(x => x.n === +b.dataset.n);
-      if (!e?.marker) return;
-      map.flyTo(e.ll, Math.max(map.getZoom(), -1), { duration: 0.6 });
-      map.once('moveend', () => e.marker.openPopup());
+      const e = entries[+b.dataset.i];
+      const g = e?.group;
+      if (!g?.marker) return;
+      map.flyTo(g.ll, Math.max(map.getZoom(), -1), { duration: 0.6 });
+      map.once('moveend', () => { g.marker.openPopup(); e.secEl?.scrollIntoView({ block: 'nearest' }); });
       if (!wide()) setFold(false);
     }
   });
