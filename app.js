@@ -34,8 +34,8 @@
     loot: String(p.loot || ''),
     amount: Math.max(1, Number(p.amount) || 1),
     ball: p.ball === 'gold' ? 'gold' : 'red',
-    // picture, if any, is images/<x>_<y>_<z>.jpg
-    image: Array.isArray(p.coords) ? `images/${p.coords.join('_')}.jpg` : '',
+    // picture, if any, is images/<area>/<x>_<y>_<z>.jpg
+    image: Array.isArray(p.coords) ? `images/${encodeURIComponent(p.area || '')}/${p.coords.join('_')}.jpg` : '',
     hay: fold(p.loot),
     n: i,
   })).filter(e => e.loot);
