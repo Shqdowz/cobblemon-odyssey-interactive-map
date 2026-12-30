@@ -36,10 +36,10 @@ window.POKELOOT_CATEGORIES = {
   "TMs": [
     "Air Cutter", "Air Slash", "Aqua Jet", "Avalanche", "Chilling Water", "Confuse Ray",
     "Confusion", "Cut", "Dragon Tail", "Fake Out", "Fake Tears", "Fire Fang", "Fire Punch",
-    "Fire Spin", "Flame Charge", "Fling", "Focus Energy", "Grassy Glide", "Grassy Terrain", "Haze",
+    "Fire Spin", "Flame Charge", "Fling", "Focus Energy", "Freeze-Dry", "Grassy Glide", "Grassy Terrain", "Haze",
     "Healing Wish", "Hyper Voice", "Ice Fang", "Ice Punch", "Ice Shard", "Leech Seed", "Memento",
     "Metal Claw", "Night Shade", "Ominous Wind", "Poltergeist", "Psychic Noise", "Psychic Terrain",
-    "Pursuit", "Rain Dance", "Recycle", "Rest", "Sand Tomb", "Sandstorm", "Scorching Sands",
+    "Pursuit", "Rain Dance", "Recycle", "Rest", "Roost", "Sand Tomb", "Sandstorm", "Scorching Sands",
     "Shadow Claw", "Sucker Punch", "Tailwind", "Thunder Wave", "Toxic", "Trailblaze", "Trick",
     "Weather Ball",
   ],
