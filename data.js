@@ -57,6 +57,7 @@ pokeloot: [
     
     { area: "Asterval Mountains", coords: [-816, 101, -818], note: "Technically inside Murmuring Plains", loot: "Resist Mochi", amount: 3 },
     { area: "Asterval Mountains", coords: [-803, 166, -995], loot: "X Special Attack" },
+    { area: "Asterval Mountains", coords: [-747, 158, -703], loot: "PP Up" },
     { area: "Asterval Mountains", coords: [-629, 146, -1408], note: "Parkour starts at -619 126 -1408", loot: "Sharp Beak" },
     { area: "Asterval Mountains", coords: [-539, 135, -1372], loot: "Fine Remedy" },
     { area: "Asterval Mountains", coords: [-198, 184, -676], loot: "Swift Mochi", amount: 3 },
@@ -263,7 +264,7 @@ pokeloot: [
     { area: "Road 3", coords: [-1257, 93, -389], loot: "Resist Feather", amount: 8 },
     { area: "Road 3", coords: [-1072, 98, -428], loot: "Poké Ball", amount: 4 },
     { area: "Road 3", coords: [-1065, 96, -280], loot: "Friend Ball" },
-    { area: "Road 3", coords: [-1420, 99, -367], note: "Climb the tractor, jump to the roof and drop to the back ceiling", loot: "Thunder Wave", ball: "gold" },
+    { area: "Road 3", coords: [-1420, 99, -367], note: "Climb the tractor, jump to the roof and drop to the back window", loot: "Thunder Wave", ball: "gold" },
     
     { area: "Road 4", coords: [-951, 104, -242], loot: "Clever Mochi", amount: 3 },
     { area: "Road 4", coords: [-945, 98, -491], loot: "Fine Remedy" },
