@@ -18,6 +18,10 @@ window.POKELOOT_DATA = {
     ],
   },
 
+  // ---------- area names ----------
+  // Areas listed here get no name on the map.
+  hideLabels: ["Unown Ruins"],
+
   // ---------- pokeloot ----------
   // One entry per pokeloot.
   //   area:   area name, as in the tracker
@@ -60,8 +64,15 @@ pokeloot: [
     { area: "Asterval Mountains", coords: [-747, 158, -703], loot: "PP Up" },
     { area: "Asterval Mountains", coords: [-629, 146, -1408], note: "Parkour starts at -619 126 -1408", loot: "Sharp Beak" },
     { area: "Asterval Mountains", coords: [-539, 135, -1372], loot: "Fine Remedy" },
+    { area: "Asterval Mountains", coords: [-496, 180, -1166], loot: "Shiny Stone" },
+    { area: "Asterval Mountains", coords: [-472, 107, -706], loot: "Fine Remedy" },
+    { area: "Asterval Mountains", coords: [-393, 247, -1221], loot: "Repeat Ball" },
+    { area: "Asterval Mountains", coords: [-361, 206, -1053], loot: "Super Potion" },
+    { area: "Asterval Mountains", coords: [-327, 142, -526], loot: "Resist Mochi", amount: 3 },
     { area: "Asterval Mountains", coords: [-198, 184, -676], loot: "Swift Mochi", amount: 3 },
     { area: "Asterval Mountains", coords: [-130, 141, -977], loot: "Heavy Ball" },
+    { area: "Asterval Mountains", coords: [-39, 200, -707], loot: "Max Ether" },
+    { area: "Asterval Mountains", coords: [-405, 163, -939], loot: "Revenge", ball: "gold" },
     
     { area: "Belledia Forest", coords: [-2481, 71, -14], loot: "Poison Barb" },
     { area: "Belledia Forest", coords: [-2363, 94, 168], loot: "Big Root" },
@@ -121,10 +132,15 @@ pokeloot: [
     { area: "Frozen Plains", coords: [-2416, 166, -1948], loot: "Sticky Barb" },
     { area: "Frozen Plains", coords: [-2328, 181, -1862], loot: "Elixir" },
     { area: "Frozen Plains", coords: [-2285, 200, -1564], loot: "Love Ball" },
+    { area: "Frozen Plains", coords: [-2280, 148, -1761], note: "Jump on the ice to break it", loot: "Hyper Potion" },
+    { area: "Frozen Plains", coords: [-2252, 139, -1758], note: "Jump on the ice at -2234 157 -1754 to break it", loot: "Revive" },
+    { area: "Frozen Plains", coords: [-2235, 154, -1812], note: "Jump on the ice to break it", loot: "Carbos", amount: 2 },
     { area: "Frozen Plains", coords: [-2175, 184, -2041], loot: "Hyper Potion" },
     { area: "Frozen Plains", coords: [-2172, 182, -1880], loot: "Full Heal" },
     { area: "Frozen Plains", coords: [-2072, 153, -1456], loot: "Superb Remedy" },
     { area: "Frozen Plains", coords: [-2020, 197, -1653], loot: "Zinc", amount: 2 },
+    { area: "Frozen Plains", coords: [-2233, 135, -1859], note: "Jump on the ice at -2253 158 -1801 to break it", loot: "Freeze-Dry", ball: "gold" },
+    { area: "Frozen Plains", coords: [-2037, 316, -1573], note: "Entrance to parkour at -2000 190 -1574", loot: "Roost", ball: "gold" },
     
     { area: "Khazar", coords: [-1838, 79, -256], loot: "Level Ball" },
     { area: "Khazar", coords: [-1833, 88, -214], loot: "Clever Feather", amount: 8 },

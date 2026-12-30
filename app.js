@@ -40,6 +40,13 @@
     n: i,
   })).filter(e => e.loot);
 
+  // item categories from categories.js; items in no list go under "Other"
+  const CATS = window.POKELOOT_CATEGORIES || {};
+  const catOf = new Map();
+  for (const [c, list] of Object.entries(CATS)) for (const item of list) catOf.set(fold(item), c);
+  for (const e of entries) e.cat = catOf.get(fold(e.loot)) || 'Other';
+  const catNames = [...Object.keys(CATS), ...(entries.some(e => e.cat === 'Other') ? ['Other'] : [])];
+
   // areas in the order they first appear in data.js
   const areaNames = [...new Set(entries.map(e => e.area))];
   const pct = (n, total) => total ? Math.floor(n / total * 100) : 0;
@@ -98,7 +105,7 @@
   }
   for (const g of groups.values()) g.all.sort((a, b) => +b.coords[1] - +a.coords[1]);   // highest first
 
-  let q = '', selected = null, fitTimer;
+  let q = '', cat = '', selected = null, fitTimer;
   // chosen area, remembered in this browser
   const AREA_KEY = 'odyssey-pokeloot-area';
   let area = (() => { try { return localStorage.getItem(AREA_KEY) || ''; } catch { return ''; } })();
@@ -172,6 +179,36 @@
       .on('popupclose', () => select(null));
   }
 
+  // ---------- area names on the map ----------
+  // Each area's name sits in the middle of its pins (the centre of the box around them).
+  // Labels sit above the pins but never catch clicks, so pins underneath stay clickable.
+  // Areas listed in hideLabels in data.js get no name on the map.
+  map.createPane('labels').style.zIndex = 650;
+  map.getPane('labels').style.pointerEvents = 'none';
+  const noLabel = new Set(DATA.hideLabels || []);
+  const areaLabels = areaNames.filter(name => !noLabel.has(name)).map(name => {
+    const pts = entries.filter(e => e.area === name && e.ll).map(e => e.ll);
+    if (!pts.length) return null;
+    const marker = L.marker(L.latLngBounds(pts).getCenter(), {
+      icon: L.divIcon({ className: 'area-label', html: `<span>${esc(name)}</span>`, iconSize: null }),
+      interactive: false, keyboard: false, pane: 'labels', zIndexOffset: pts.length,   // bigger areas on top
+    });
+    return { name, marker, size: pts.length };
+  }).filter(Boolean);
+
+  // Show the names of areas that have pins showing. Names may overlap; the area with
+  // more pokeloot is drawn on top.
+  function layoutLabels() {
+    const shownAreas = new Set();
+    for (const g of groups.values()) for (const e of g.shown) shownAreas.add(e.area);
+    for (const l of areaLabels) {
+      const want = shownAreas.has(l.name);
+      if (want && !map.hasLayer(l.marker)) l.marker.addTo(map);
+      if (!want && map.hasLayer(l.marker)) map.removeLayer(l.marker);
+    }
+  }
+  map.on('zoomend', () => { $('#map').classList.toggle('near', map.getZoom() >= -1); layoutLabels(); });
+
   // ---------- search ----------
   function select(g) {
     const prev = selected;
@@ -206,7 +243,7 @@
   function render(fit) {
     const nq = fold(q);
     const inArea = e => !area || e.area === area;
-    const match = e => inArea(e) && (!nq || e.hay.includes(nq));
+    const match = e => inArea(e) && (!cat || e.cat === cat) && (!nq || e.hay.includes(nq));
     const rows = entries.filter(match);
 
     for (const g of groups.values()) {
@@ -219,24 +256,31 @@
     }
 
     renderArea();
+    layoutLabels();
 
-    const where = area ? ` in ${esc(area)}` : '';
+    // category buttons, counted within the chosen area
+    $('#cats').innerHTML = catNames.map(c => {
+      const n = entries.filter(e => e.cat === c && inArea(e)).length;
+      return `<button class="cat" type="button" data-cat="${esc(c)}" aria-pressed="${c === cat}"${n || c === cat ? '' : ' disabled'}><span>${esc(c)}</span><b>${n}</b></button>`;
+    }).join('');
+
+    const filtered = nq || area || cat;
     const done = rows.filter(isDone).length;
-    $('#info').innerHTML = nq
-      ? `<strong>${rows.length}</strong> pokeloot with ${esc(q)}${where} · ${done} collected`
-      : area ? `<strong>${rows.length}</strong> pokeloot${where}. Search an item to filter.`
-      : `<strong>${entries.length}</strong> pokeloot on the map. Search an item to filter.`;
+    const parts = [cat && esc(cat), nq && `“${esc(q)}”`, area && esc(area)].filter(Boolean);
+    $('#info').innerHTML = filtered
+      ? `<strong>${rows.length}</strong> pokeloot · ${parts.join(' · ')} · ${done} collected`
+      : `<strong>${entries.length}</strong> pokeloot on the map. Search an item or pick a category to filter.`;
 
-    $('#list').innerHTML = !nq && !area ? '' : rows.length ? rows.map(e => `
+    $('#list').innerHTML = !filtered ? '' : rows.length ? rows.map(e => `
       <li><button class="res${isDone(e) ? ' done' : ''}${selected && selected === e.group ? ' on' : ''}" type="button" data-i="${entries.indexOf(e)}">
         <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
         <span class="xyz">${xyzHtml(e.coords)}</span>
         <span class="lnote">${esc(e.note)}</span>
       </button></li>`).join('')
-      : `<li class="empty"><strong>Nothing found</strong>No pokeloot${where} holds an item matching “${esc(q)}”.</li>`;
+      : `<li class="empty"><strong>Nothing found</strong>No pokeloot matches ${parts.join(' · ')}.</li>`;
 
     clearTimeout(fitTimer);
-    if (fit) fitTimer = setTimeout(() => { if (nq || area) fitTo(rows.filter(e => e.ll).map(e => e.ll)); }, 350);
+    if (fit) fitTimer = setTimeout(() => { if (filtered) fitTo(rows.filter(e => e.ll).map(e => e.ll)); }, 350);
   }
 
   // Zoom so every given pin fits in the part of the map the side panel doesn't cover:
@@ -302,6 +346,11 @@
   document.addEventListener('click', ev => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (b.dataset.cat != null) {
+      cat = cat === b.dataset.cat ? '' : b.dataset.cat;   // click again to clear
+      render(true);
+      if (!cat && !area && !q) showWholeMap();
+    }
     if (b.dataset.collect != null) toggleCollected(entries.find(e => e.n === +b.dataset.collect));
     if (b.dataset.copy != null) copy(entries.find(e => e.n === +b.dataset.copy).coords.join(' '));
     if (b.dataset.img != null) openLightbox(b.dataset.img);
