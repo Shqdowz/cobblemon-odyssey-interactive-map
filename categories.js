@@ -1,0 +1,46 @@
+window.POKELOOT_CATEGORIES = {
+  // The category buttons in the panel, in this order.
+  // Put every item from data.js in one list, spelled exactly the same.
+  // An item that is in no list shows up under an extra "Other" button, so nothing gets lost.
+  // You can rename, add or remove categories too.
+  "Poké Balls": [
+    "Dive Ball", "Dream Ball", "Dusk Ball", "Fast Ball", "Friend Ball", "Great Ball", "Heal Ball",
+    "Heavy Ball", "Level Ball", "Love Ball", "Lure Ball", "Luxury Ball", "Moon Ball", "Poké Ball",
+    "Premier Ball", "Quick Ball", "Repeat Ball", "Ultra Ball",
+  ],
+  "Healing": [
+    "Antidote", "Awakening", "Berry Juice", "Burn Heal", "Casteliacone", "Elixir", "Ether",
+    "Fine Remedy", "Full Heal", "Heal Powder", "Hyper Potion", "Ice Heal", "Max Elixir",
+    "Max Ether", "Max Potion", "Max Revive", "Medicinal Leek", "Paralyze Heal", "Potion", "Remedy",
+    "Revival Herb", "Revive", "Super Potion", "Superb Remedy",
+  ],
+  "Training": [
+    "Ability Shield", "Brave Mint", "Calcium", "Clever Feather", "Clever Mochi", "Genius Feather",
+    "Genius Mochi", "Gentle Mint", "Guard Spec", "Health Feather", "Health Mochi", "HP Up", "Iron",
+    "Lax Mint", "Muscle Feather", "Muscle Mochi", "PP Max", "PP Up", "Protein", "Rare Candy",
+    "Resist Feather", "Resist Mochi", "Serious Mint", "Swift Feather", "Swift Mochi", "X Attack",
+    "X Defense", "X Special Attack", "X Special Defense", "X Speed", "Zinc",
+  ],
+  "Evolution": [
+    "Alakazite", "Auspicious Armor", "Cracked Pot", "Dawn Stone", "Dusk Stone", "Fire Stone",
+    "Leaf Stone", "Link Cable", "Lucarionite", "Malicious Armor", "Moon Stone", "Reaper Cloth",
+    "Scolipite", "Shiny Stone", "Sweet Apple", "Thunder Stone", "Water Stone",
+  ],
+  "Held items": [
+    "Big Root", "Binding Band", "Cell Battery", "Covert Cloak", "Everstone", "Float Stone",
+    "Focus Band", "Ghost Gem", "Hard Stone", "Ice Gem", "Iron Ball", "Luminous Moss", "Metronome",
+    "Mystic Water", "Never-Melt Ice", "Normal Gem", "Poison Barb", "Poison Gem", "Protective Pads",
+    "Psychic Gem", "Quick Claw", "Rock Gem", "Sharp Beak", "Shed Shell", "Soothe Bell",
+    "Spell Tag", "Sticky Barb", "Toxic Orb", "Twisted Spoon", "Utility Umbrella", "Zoom Lens",
+  ],
+  "TMs": [
+    "Air Cutter", "Air Slash", "Aqua Jet", "Avalanche", "Chilling Water", "Confuse Ray",
+    "Confusion", "Cut", "Dragon Tail", "Fake Out", "Fake Tears", "Fire Fang", "Fire Punch",
+    "Fire Spin", "Flame Charge", "Fling", "Focus Energy", "Grassy Glide", "Grassy Terrain", "Haze",
+    "Healing Wish", "Hyper Voice", "Ice Fang", "Ice Punch", "Ice Shard", "Leech Seed", "Memento",
+    "Metal Claw", "Night Shade", "Ominous Wind", "Poltergeist", "Psychic Noise", "Psychic Terrain",
+    "Pursuit", "Rain Dance", "Recycle", "Rest", "Sand Tomb", "Sandstorm", "Scorching Sands",
+    "Shadow Claw", "Sucker Punch", "Tailwind", "Thunder Wave", "Toxic", "Trailblaze", "Trick",
+    "Weather Ball",
+  ],
+};

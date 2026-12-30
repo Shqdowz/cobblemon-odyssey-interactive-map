@@ -18,6 +18,10 @@ window.POKELOOT_DATA = {
     ],
   },
 
+  // ---------- area names ----------
+  // Areas listed here get no name on the map.
+  hideLabels: ["Unown Ruins"],
+
   // ---------- pokeloot ----------
   // One entry per pokeloot.
   //   area:   area name, as in the tracker
