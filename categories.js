@@ -36,12 +36,12 @@ window.POKELOOT_CATEGORIES = {
   ],
   "TMs": [
     "Air Cutter", "Air Slash", "Aqua Jet", "Avalanche", "Body Press", "Brave Bird", "Bug Bite", "Burning Jealousy", "Chilling Water", "Confuse Ray",
-    "Confusion", "Curse", "Cut", "Darkest Lariat", "Discharge", "Dragon Pulse", "Dragon Tail", "Dual Wingbeat", "Earthquake", "Eerie Impulse",
+    "Confusion", "Curse", "Cut", "Darkest Lariat", "Dig", "Discharge", "Dragon Pulse", "Dragon Tail", "Dual Wingbeat", "Earthquake", "Eerie Impulse",
     "Electric Terrain", "Fake Out", "Fake Tears", "False Swipe", "Fire Fang", "Fire Pledge", "Fire Punch", "Fire Spin", "Flame Charge",
     "Fling", "Flip Turn", "Focus Energy", "Freeze-Dry", "Grassy Glide", "Grassy Terrain", "Haze", "Healing Wish", "Heat Crash", "Hyper Voice",
     "Ice Fang", "Ice Punch", "Ice Shard", "Leaf Storm", "Leech Seed", "Memento", "Metal Claw", "Moonblast", "Night Shade", "Ominous Wind",
     "Overheat", "Pin Missile", "Poltergeist", "Power Gem", "Psychic Noise", "Psychic Terrain", "Pursuit", "Rain Dance", "Recycle", "Rest",
-    "Revenge", "Roost", "Sand Tomb", "Sandstorm", "Scorching Sands", "Shadow Claw", "Signal Beam", "Solar Beam", "Sucker Punch", "Sunny Day",
+    "Revenge", "Rock Blast", "Roost", "Sand Tomb", "Sandstorm", "Scorching Sands", "Shadow Claw", "Signal Beam", "Solar Beam", "Sucker Punch", "Sunny Day",
     "Swords Dance", "Tailwind", "Thunder Wave", "Toxic", "Toxic Spikes", "Trailblaze", "Trick", "Weather Ball", "Will-O-Wisp",
   ],
 };

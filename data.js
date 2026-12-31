@@ -435,6 +435,7 @@ pokeloot: [
     { area: "Road 2", coords: [-537, 70, 666], loot: "Poké Ball", amount: 4 },
     { area: "Road 2", coords: [-531, 63, 179], loot: "Binding Band" },
     { area: "Road 2", coords: [-523, 56, 293], note: "Entrance at -490 72 266", loot: "Poké Ball", amount: 4 },
+    { area: "Road 2", coords: [-474, 71, 628], loot: "Poké Ball", amount: 4 },
     { area: "Road 2", coords: [-464, 54, 494], note: "Entrance at -451 69 427", loot: "Utility Umbrella" },
     { area: "Road 2", coords: [-435, 68, 387], loot: "Fast Ball" },
     { area: "Road 2", coords: [-431, 72, 543], loot: "Paralyze Heal" },
@@ -443,6 +444,7 @@ pokeloot: [
     { area: "Road 2", coords: [-399, 91, 524], note: "Entrance at -410 84 478", loot: "Genius Feather", amount: 8 },
     { area: "Road 2", coords: [-335, 122, 564], loot: "Moon Stone" },
     { area: "Road 2", coords: [-575, 55, 353], loot: "Sand Tomb", ball: "gold" },
+    { area: "Road 2", coords: [-540, -42, 297], note: "Entrance at -490 72 266. Jump in the following pits: -517 56 300 (far left), -533 31 287 (right), -562 -5 297 (far center)", loot: "Dig", ball: "gold" },
     
     { area: "Road 3", coords: [-1722, 94, -683], loot: "Rare Candy" },
     { area: "Road 3", coords: [-1603, 93, -471], loot: "Potion" },
@@ -469,6 +471,7 @@ pokeloot: [
     { area: "Road 4", coords: [-462, 84, -195], loot: "PP Up" },
     { area: "Road 4", coords: [-618, 89, -477], loot: "Leech Seed", ball: "gold" },
     { area: "Road 4", coords: [-606, 85, -181], loot: "Flame Charge", ball: "gold" },
+    { area: "Road 4", coords: [-132, 152, -235], note: "Requires the Déblayeuse (brush) from Jacob's quest", loot: "Rock Blast", ball: "gold" },
     
     { area: "Road 5", coords: [-1257, 116, -1485], loot: "Genius Mochi", amount: 3 },
     { area: "Road 5", coords: [-1218, 113, -1547], loot: "Great Ball", amount: 3 },
@@ -535,6 +538,7 @@ pokeloot: [
     { area: "Solsticity - Beach", coords: [-1579, 59, 649], loot: "Poké Ball", amount: 4 },
     { area: "Solsticity - Beach", coords: [-1514, 59, 725], loot: "Heal Ball" },
     { area: "Solsticity - Beach", coords: [-1466, 69, 628], loot: "Zoom Lens" },
+    { area: "Solsticity - Beach", coords: [-1433, 63, 666], loot: "Ether" },
     { area: "Solsticity - Beach", coords: [-1430, 77, 577], loot: "Genius Feather", amount: 8 },
     { area: "Solsticity - Beach", coords: [-1391, 66, 631], loot: "Casteliacone" },
     { area: "Solsticity - Beach", coords: [-1351, 61, 716], loot: "Shed Shell" },
