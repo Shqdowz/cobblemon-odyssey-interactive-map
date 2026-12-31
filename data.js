@@ -354,7 +354,7 @@ pokeloot: [
     { area: "Novair", coords: [2874, 237, 1848], loot: "Sun Stone" },
     { area: "Novair", coords: [2924, 171, 1966], loot: "Quick Ball" },
     { area: "Novair", coords: [2539, 86, 2034], loot: "Swords Dance", ball: "gold" },
-    { area: "Novair", coords: [2727, 101, 1835], note: "Jump from the tower (entrance at 2724 192 1862) into the water at 2721 101 1834 to remove the barrier", loot: "Brave Bird", ball: "gold" },
+    { area: "Novair", coords: [2727, 101, 1835], note: "Talk to the Braviary on the tower (entrance at 2724 192 1862), then jump into the water at 2721 101 1834 to remove the barrier", loot: "Brave Bird", ball: "gold" },
 
     { area: "Park", coords: [-1010, 68, 294], loot: "Friend Ball" },
     { area: "Park", coords: [-942, 67, 302], note: "Entrance at -853 67 303", loot: "Sun Stone" },
@@ -478,6 +478,19 @@ pokeloot: [
     { area: "Road 6", coords: [-1254, 165, -2211], loot: "Clever Mochi", amount: 3 },
     { area: "Road 6", coords: [-1161, 175, -2651], loot: "Revival Herb" },
     { area: "Road 6", coords: [-1363, 163, -2539], note: "Entrance at -1377 162 -2575", loot: "Ice Fang", ball: "gold" },
+
+    { area: "Rocky Peak", coords: [2421, 258, 1415], note: "Climb up at 2529 103 1443. Parkour entrance at 2453 131 1452", loot: "Pidgeotite" },
+    { area: "Rocky Peak", coords: [2522, 100, 1458], loot: "Rare Candy", amount: 2 },
+    { area: "Rocky Peak", coords: [2595, 113, 1516], loot: "Dream Ball" },
+    { area: "Rocky Peak", coords: [2694, 136, 1355], loot: "Ground Gem" },
+    { area: "Rocky Peak", coords: [2788, 77, 1029], loot: "Protein", amount: 2 },
+    { area: "Rocky Peak", coords: [2797, 106, 1406], loot: "Mild Mint" },
+    { area: "Rocky Peak", coords: [2802, 90, 1093], loot: "Calcium", amount: 2 },
+    { area: "Rocky Peak", coords: [3000, 77, 974], loot: "Revive" },
+    { area: "Rocky Peak", coords: [3000, 95, 1460], loot: "Max Revive" },
+    { area: "Rocky Peak", coords: [3068, 113, 1532], loot: "Dawn Stone" },
+    { area: "Rocky Peak", coords: [3144, 100, 1442], loot: "Ultra Ball", amount: 3 },
+    { area: "Rocky Peak", coords: [2802, 97, 1519], loot: "Dual Wingbeat", ball: "gold" },
 
     { area: "Seinokura", coords: [-1988, 65, 2340], loot: "Unremarkable Teacup" },
     { area: "Seinokura", coords: [-1882, 96, 2386], loot: "Ultra Ball", amount: 3 },
