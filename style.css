@@ -228,6 +228,14 @@ button, input { font: inherit; color: inherit; }
 .xyz i { font-style: normal; color: var(--muted); margin-right: 3px; }
 .lnote { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
 .lnote:empty { display: none; }
+/* coordinates inside a note: click to copy */
+.ncoord {
+  display: inline; padding: 0 4px; margin: 0; border: 0; border-radius: 4px; cursor: copy;
+  font: inherit; font-family: var(--mono); font-size: 0.95em; font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px;
+}
+.ncoord:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
 .empty { padding: 18px 8px; text-align: center; color: var(--muted); }
 .empty strong { color: var(--text); display: block; }
