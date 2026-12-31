@@ -70,6 +70,13 @@
   map.on('zoomend', crisp);
 
   const xyzHtml = c => ['X', 'Y', 'Z'].map((k, i) => c[i] != null ? `<span><i>${k}</i>${esc(c[i])}</span>` : '').join('');
+  // A note with coordinates in it ("Entrance at -1482 76 253") gets those
+  // coordinates as click-to-copy links. In the results list they can't be buttons
+  // (the whole row is one), so there they're focusable spans.
+  const noteHtml = (note, inList) => esc(note).replace(/(^|[^\w.-])(-?\d+ -?\d+ -?\d+)(?!\w|\.\d)/g, (m, pre, c) =>
+    `${pre}${inList
+      ? `<span class="ncoord" role="button" tabindex="0" data-copy-text="${c}" title="Copy coordinates">${c}</span>`
+      : `<button class="ncoord" type="button" data-copy-text="${c}" title="Copy coordinates">${c}</button>`}`);
   const lootHtml = e => `<span class="pill">${esc(e.loot)}${e.amount > 1 ? ` <b>×${e.amount}</b>` : ''}</span>`;
 
   // ---------- collected (saved in this browser) ----------
@@ -135,7 +142,7 @@
     d.innerHTML = `
       <div class="row">${lootHtml(e)}</div>
       <div class="row xyz">${xyzHtml(e.coords)}</div>
-      <p class="lnote">${esc(e.note)}</p>
+      <p class="lnote">${noteHtml(e.note, false)}</p>
       ${e.image ? `<button class="shot" type="button" data-img="${esc(e.image)}" title="View larger" hidden><img alt="Screenshot of this pokeloot"></button>` : ''}
       <div class="row">
         <button class="btn small collect" type="button" data-collect="${e.n}"></button>
@@ -275,7 +282,7 @@
       <li><button class="res${isDone(e) ? ' done' : ''}${selected && selected === e.group ? ' on' : ''}" type="button" data-i="${entries.indexOf(e)}">
         <span class="top-line"><h3>${esc(e.area)}${isDone(e) ? ' <small>✓ Collected</small>' : ''}</h3>${lootHtml(e)}</span>
         <span class="xyz">${xyzHtml(e.coords)}</span>
-        <span class="lnote">${esc(e.note)}</span>
+        <span class="lnote">${noteHtml(e.note, true)}</span>
       </button></li>`).join('')
       : `<li class="empty"><strong>Nothing found</strong>No pokeloot matches ${parts.join(' · ')}.</li>`;
 
@@ -344,6 +351,9 @@
   };
 
   document.addEventListener('click', ev => {
+    // coordinates inside a note: copy them, and don't also open the row they sit in
+    const nc = ev.target.closest('.ncoord');
+    if (nc) { ev.stopPropagation(); copy(nc.dataset.copyText); return; }
     const b = ev.target.closest('button');
     if (!b) return;
     if (b.dataset.cat != null) {
@@ -375,6 +385,10 @@
     $('#lightbox').hidden = true;
     $('#lightbox img').removeAttribute('src');
   }
+  document.addEventListener('keydown', ev => {
+    const nc = ev.target.closest?.('span.ncoord');
+    if (nc && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); copy(nc.dataset.copyText); }
+  });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#lightbox').hidden) closeLightbox(); });
 
   function setFold(open) {
