@@ -27,7 +27,7 @@ window.POKELOOT_CATEGORIES = {
     "Scolipite", "Shiny Stone", "Sun Stone", "Sweet Apple", "Thunder Stone", "Unremarkable Teacup", "Water Stone", "Whipped Dream",
   ],
   "Held items": [
-    "Big Root", "Binding Band", "Black Belt", "Cell Battery", "Covert Cloak", "Everstone", "Float Stone",
+    "Big Root", "Binding Band", "Black Belt", "Cell Battery", "Covert Cloak", "Everstone", "Fairy Feather", "Fairy Gem", "Float Stone",
     "Focus Band", "Ghost Gem", "Grass Gem", "Hard Stone", "Ice Gem", "Iron Ball", "Luminous Moss", "Metronome",
     "Mystic Water", "Never-Melt Ice", "Normal Gem", "Poison Barb", "Poison Gem", "Protective Pads",
     "Psychic Gem", "Quick Claw", "Rock Gem", "Sharp Beak", "Shed Shell", "Soothe Bell",
@@ -35,12 +35,12 @@ window.POKELOOT_CATEGORIES = {
   ],
   "TMs": [
     "Air Cutter", "Air Slash", "Aqua Jet", "Avalanche", "Body Press", "Bug Bite", "Chilling Water", "Confuse Ray",
-    "Confusion", "Cut", "Dragon Pulse", "Dragon Tail", "Fake Out", "Fake Tears", "False Swipe", "Fire Fang", "Fire Punch",
-    "Fire Spin", "Flame Charge", "Fling", "Focus Energy", "Freeze-Dry", "Grassy Glide", "Grassy Terrain", "Haze",
+    "Confusion", "Curse", "Cut", "Dragon Pulse", "Dragon Tail", "Fake Out", "Fake Tears", "False Swipe", "Fire Fang", "Fire Punch",
+    "Fire Spin", "Flame Charge", "Fling", "Flip Turn", "Focus Energy", "Freeze-Dry", "Grassy Glide", "Grassy Terrain", "Haze",
     "Healing Wish", "Hyper Voice", "Ice Fang", "Ice Punch", "Ice Shard", "Leaf Storm", "Leech Seed", "Memento",
     "Metal Claw", "Night Shade", "Ominous Wind", "Pin Missile", "Poltergeist", "Psychic Noise", "Psychic Terrain",
     "Pursuit", "Rain Dance", "Recycle", "Rest", "Revenge", "Roost", "Sand Tomb", "Sandstorm", "Scorching Sands",
-    "Shadow Claw", "Sucker Punch", "Sunny Day", "Tailwind", "Thunder Wave", "Toxic", "Toxic Spikes", "Trailblaze", "Trick",
+    "Shadow Claw", "Signal Beam", "Sucker Punch", "Sunny Day", "Tailwind", "Thunder Wave", "Toxic", "Toxic Spikes", "Trailblaze", "Trick",
     "Weather Ball",
   ],
 };
