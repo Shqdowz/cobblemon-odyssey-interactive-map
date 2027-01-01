@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cobblemon Odyssey Pokeloot Map</title>
+  <title>Cobblemon Odyssey Interactive Map</title>
   <meta name="claude:search" content="An interactive map of the Cobblemon Odyssey Minecraft region with a pin for every pokeloot. Search an item such as Thunder Stone to show only the pokeloot that hold it, then click a pin or result for its area, X Y Z coordinates, amount and note. Dark teal style, like a game's official interactive map.">
   <meta name="description" content="Interactive map of every pokeloot in Cobblemon Odyssey. Search an item to see where it can be found.">
   <meta name="theme-color" content="#0e1a22">
@@ -14,8 +14,12 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <h1 class="brand">Cobblemon Odyssey <span>Pokeloot Map</span></h1>
-      <a class="btn" href="https://shqdowz.github.io/cobblemon-odyssey-tracker/">Tracker</a>
+      <h1 class="brand">Cobblemon Odyssey <span>Interactive Map</span></h1>
+      <div class="top-actions">
+        <a class="btn" href="https://shqdowz.github.io/cobblemon-odyssey-tracker/">Tracker</a>
+        <button class="btn" id="open-share" type="button">Share</button>
+        <button class="btn" id="open-backup" type="button">Backup</button>
+      </div>
     </div>
   </header>
 
@@ -50,6 +54,62 @@
   </main>
 
   <button id="lightbox" type="button" hidden aria-label="Close picture"><img alt="Screenshot of this pokeloot"></button>
+  <dialog id="backup" aria-labelledby="backup-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="backup-title">Backup</h2>
+      <button class="btn ghost" value="close" aria-label="Close">Close</button>
+    </form>
+
+    <section>
+      <h3>Save a copy</h3>
+      <p>Your collected pokéloot is stored in this browser. Download it to keep it safe or move it to another device.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="b-download">Download file</button>
+        <button type="button" class="btn" id="b-copy">Copy as text</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Restore a copy</h3>
+      <p>Choose a backup file, or paste the text you copied. This replaces your current progress.</p>
+      <div class="actions">
+        <label class="btn file">Choose file<input type="file" id="b-file" accept=".json,application/json"></label>
+      </div>
+      <textarea id="b-text" rows="3" placeholder="Paste backup text here" spellcheck="false" aria-label="Backup text"></textarea>
+      <div class="actions"><button type="button" class="btn" id="b-restore">Restore from text</button></div>
+    </section>
+
+    <section>
+      <h3>Start over</h3>
+      <p>Clears every pokéloot you have marked as collected in this browser.</p>
+      <div class="actions"><button type="button" class="btn danger" id="b-reset">Reset all progress</button></div>
+    </section>
+
+    <p class="dlg-status" id="b-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="share" class="wide" aria-labelledby="share-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="share-title">Share your progress</h2>
+      <button class="btn ghost" value="close" aria-label="Close">Close</button>
+    </form>
+
+    <label class="field">
+      <span>Your name (optional)</span>
+      <input id="share-name" type="text" maxlength="24" placeholder="Shown at the top of the image" autocomplete="off" spellcheck="false">
+    </label>
+
+    <canvas id="share-canvas" role="img" aria-label="Preview of your progress image"></canvas>
+
+    <div class="actions">
+      <button type="button" class="btn" id="s-download">Download image</button>
+      <button type="button" class="btn" id="s-copy-image">Copy image</button>
+      <button type="button" class="btn" id="s-copy-text">Copy as text</button>
+      <button type="button" class="btn" id="s-share" hidden>Share…</button>
+    </div>
+    <p class="dlg-status" id="s-status" role="status" aria-live="polite"></p>
+  </dialog>
+
   <div id="toast" role="status"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
