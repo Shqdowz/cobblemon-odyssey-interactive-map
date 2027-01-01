@@ -87,6 +87,15 @@ dialog.wide .actions { margin: 14px 0 6px; }
 .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-right: auto; }
 .brand span { font-weight: 300; color: var(--muted); }
 
+/* home button, left of the title: goes to the tools start page */
+.brandbox { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.brandbox .brand { margin-right: 0; }
+.home {
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+}
+.home:hover { background: var(--panel-2); border-color: #3a5a6e; color: var(--text); }
+
 /* ---------- map ---------- */
 .stage { position: relative; flex: 1; min-height: 0; }
 #map { position: absolute; inset: 0; background: #304a80; font: inherit; }
@@ -304,4 +313,14 @@ dialog.wide .actions { margin: 14px 0 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* header on phones: home button, title and buttons on one row */
+@media (max-width: 620px) {
+  .brandbox { gap: 8px; }
+  .home { width: 36px; height: 36px; }
+  .brandbox .brand { font-size: 1.05rem; white-space: nowrap; }
+  .top-inner { gap: 8px; }
+  .top-actions { gap: 6px; }
+  .top-actions .btn { padding: 6px 10px; font-size: 0.875rem; }
 }
