@@ -406,5 +406,260 @@
   });
   map.on('mouseout', () => { $('#readout').textContent = ''; });
 
+  // ---------- backup ----------
+  const saveCollected = () => { try { localStorage.setItem(KEY, JSON.stringify([...collected])); } catch {} };
+  // after a restore or reset: update every pin, open popup and the lists
+  function refreshCollected() {
+    for (const e of entries) { const b = e.secEl?.querySelector('[data-collect]'); if (b) setCollectBtn(b, e); }
+    for (const g of groups.values()) refreshIcon(g);
+    render(false);
+  }
+  const doneCount = () => entries.filter(isDone).length;
+
+  // the name shown on the share image; starts as the name used in the tracker, if any
+  const NAME_KEY = 'odyssey-pokeloot-name';
+  let playerName = (() => {
+    try {
+      const own = localStorage.getItem(NAME_KEY);
+      if (own !== null) return own;
+      return String(JSON.parse(localStorage.getItem('cobblemon-odyssey-tracker:v1') || '{}').name || '');
+    } catch { return ''; }
+  })().slice(0, 24);
+
+  const snapshot = () => JSON.stringify({ app: 'cobblemon-odyssey-pokeloot', v: 1, collected: [...collected].sort(), name: playerName }, null, 2);
+
+  function bindBackup() {
+    const dlg = $('#backup');
+    const say = (msg, bad) => { const el = $('#b-status'); el.textContent = msg; el.classList.toggle('bad', !!bad); };
+    $('#open-backup').addEventListener('click', () => { say(''); dlg.showModal(); });
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+
+    function restoreFrom(text) {
+      let obj;
+      try { obj = JSON.parse(text); } catch { return say('That is not a valid backup. Paste the full text or choose the file again.', true); }
+      if (!obj || !Array.isArray(obj.collected)) {
+        return say(obj && Array.isArray(obj.caught) ? 'That is a Cobblemon Tracker backup. Restore it in the tracker instead.' : 'That text is not an Interactive Map backup.', true);
+      }
+      collected.clear();
+      for (const id of obj.collected) if (typeof id === 'string') collected.add(id);
+      saveCollected();
+      if (typeof obj.name === 'string') { playerName = obj.name.slice(0, 24); try { localStorage.setItem(NAME_KEY, playerName); } catch {} }
+      refreshCollected();
+      say(`Restored. ${doneCount()} of ${entries.length} pokéloot marked as collected.`);
+    }
+
+    $('#b-download').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' }));
+      a.download = 'cobblemon-odyssey-pokeloot-progress.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say('Backup file downloaded.');
+    });
+    $('#b-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(snapshot()); say('Backup copied. Paste it somewhere safe.'); }
+      catch { $('#b-text').value = snapshot(); $('#b-text').select(); say('Could not copy automatically. The text is selected below: copy it yourself.', true); }
+    });
+    $('#b-file').addEventListener('change', async ev => {
+      const f = ev.target.files[0];
+      if (f) restoreFrom(await f.text());
+      ev.target.value = '';
+    });
+    $('#b-restore').addEventListener('click', () => {
+      const t = $('#b-text').value.trim();
+      if (!t) return say('Paste your backup text first.', true);
+      restoreFrom(t);
+    });
+
+    let armed = null;
+    $('#b-reset').addEventListener('click', ev => {
+      const btn = ev.currentTarget;
+      if (!armed) {
+        btn.textContent = 'Click again to confirm';
+        armed = setTimeout(() => { armed = null; btn.textContent = 'Reset all progress'; }, 4000);
+        return;
+      }
+      clearTimeout(armed); armed = null;
+      btn.textContent = 'Reset all progress';
+      collected.clear(); saveCollected(); refreshCollected();
+      say('All progress cleared.');
+    });
+  }
+
+  // ---------- share ----------
+  const BALL = { red: '#ff0000', gold: '#ffff00' };
+
+  function shareStats() {
+    const done = doneCount();
+    const balls = ['red', 'gold'].map(b => {
+      const list = entries.filter(e => e.ball === b);
+      return { b, c: list.filter(isDone).length, n: list.length };
+    });
+    const byCat = catNames.map(c => {
+      const list = entries.filter(e => e.cat === c);
+      return { c: list.filter(isDone).length, n: list.length, name: c };
+    }).filter(x => x.n);
+    let areasDone = 0;
+    for (const a of areaNames) { const list = entries.filter(e => e.area === a); if (list.length && list.every(isDone)) areasDone++; }
+    return { done, total: entries.length, balls, byCat, areasDone, areaTotal: areaNames.length };
+  }
+
+  const siteUrl = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
+
+  function shareText() {
+    const s = shareStats();
+    const who = playerName.trim();
+    const lines = [
+      who ? `${who}'s Cobblemon Odyssey pokéloot progress` : 'My Cobblemon Odyssey pokéloot progress',
+      `Pokéloot: ${s.done}/${s.total} (${pct(s.done, s.total)}%)`,
+      s.balls.map(x => `${x.b === 'red' ? 'Red' : 'Gold'} ${x.c}/${x.n}`).join(' | '),
+      s.byCat.map(x => `${x.name} ${x.c}/${x.n}`).join(' | '),
+      `Areas completed: ${s.areasDone}/${s.areaTotal}`,
+    ];
+    const url = siteUrl();
+    if (url) lines.push(url);
+    return lines.join('\n');
+  }
+
+  // same layout as the tracker's share image
+  function drawShare(canvas) {
+    const W = 1200, H = 630, S = 2;
+    canvas.width = W * S; canvas.height = H * S;
+    const c = canvas.getContext('2d');
+    c.scale(S, S);
+    const css = getComputedStyle(document.documentElement);
+    const col = n => css.getPropertyValue(n).trim();
+    const FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
+    const font = (w, px) => { c.font = `${w} ${px}px ${FONT}`; };
+    const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+    const s = shareStats();
+    const who = playerName.trim();
+
+    c.fillStyle = col('--bg'); c.fillRect(0, 0, W, H);
+    rr(24, 24, W - 48, H - 48, 22); c.fillStyle = col('--panel'); c.fill();
+    c.lineWidth = 1.5; c.strokeStyle = col('--line'); c.stroke();
+
+    // header
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    font(800, 32); c.fillStyle = col('--text');
+    const title = 'Cobblemon Odyssey';
+    c.fillText(title, 64, 82);
+    const tw = c.measureText(title + ' ').width;
+    font(300, 32); c.fillStyle = col('--muted'); c.fillText('Interactive Map', 64 + tw, 82);
+    if (who) { font(700, 30); c.fillStyle = col('--accent'); c.textAlign = 'right'; c.fillText(who, W - 64, 82); c.textAlign = 'left'; }
+    c.fillStyle = col('--line'); c.fillRect(64, 106, W - 128, 1.5);
+
+    // left column: headline numbers
+    font(800, 96); c.fillStyle = col('--text'); c.fillText(String(s.done), 64, 214);
+    font(500, 28); c.fillStyle = col('--muted'); c.fillText(`of ${s.total} pokéloot collected`, 64, 254);
+    font(700, 28); c.fillStyle = col('--accent');
+    c.fillText(s.total && s.done === s.total ? 'Every pokéloot collected' : `${pct(s.done, s.total)}% complete`, 64, 294);
+
+    // category bars
+    let y = 340;
+    const step = Math.min(36, 190 / Math.max(1, s.byCat.length));
+    for (const x of s.byCat) {
+      font(500, 19); c.fillStyle = col('--muted'); c.textAlign = 'left'; c.fillText(x.name, 64, y + 6);
+      rr(184, y - 8, 150, 10, 5); c.fillStyle = '#0b151b'; c.fill();
+      if (x.n && x.c) { rr(184, y - 8, Math.max(10, 150 * x.c / x.n), 10, 5); c.fillStyle = col('--accent'); c.fill(); }
+      font(500, 19); c.fillStyle = col('--muted'); c.textAlign = 'right'; c.fillText(`${x.c}/${x.n}`, 404, y + 6);
+      c.textAlign = 'left';
+      y += step;
+    }
+
+    // mosaic: one square per pokéloot, red or gold, filled once collected (in area order)
+    const order = new Map(areaNames.map((a, i) => [a, i]));
+    const cells = [...entries].sort((a, b) => order.get(a.area) - order.get(b.area) || a.n - b.n);
+    const mx = 460, my = 132, mw = W - 64 - mx, mh = 262, gap = 4;
+    let size = 20, cols = 1;
+    for (; size > 5; size--) {
+      cols = Math.max(1, Math.floor((mw + gap) / (size + gap)));
+      if (Math.ceil(cells.length / cols) * (size + gap) - gap <= mh) break;
+    }
+    cells.forEach((e, i) => {
+      const x = mx + (i % cols) * (size + gap), yy = my + Math.floor(i / cols) * (size + gap);
+      const bc = BALL[e.ball] || BALL.red;
+      rr(x, yy, size, size, Math.max(2, size * 0.25));
+      if (isDone(e)) { c.fillStyle = bc; c.fill(); }
+      else { c.globalAlpha = 0.08; c.fillStyle = bc; c.fill(); c.globalAlpha = e.ball === 'gold' ? 0.9 : 0.6; c.lineWidth = 1.2; c.strokeStyle = bc; c.stroke(); c.globalAlpha = 1; }   // outline, so gold stays yellow
+    });
+
+    // red and gold balls
+    let ly = 446;
+    for (const x of s.balls) {
+      font(600, 22); c.fillStyle = col('--text'); c.textAlign = 'left'; c.fillText(x.b === 'red' ? 'Red balls' : 'Gold balls', mx, ly);
+      c.textAlign = 'right'; c.fillText(`${x.c} of ${x.n}`, W - 64, ly); c.textAlign = 'left';
+      rr(mx, ly + 12, mw, 12, 6); c.fillStyle = '#0b151b'; c.fill();
+      if (x.n && x.c) { rr(mx, ly + 12, Math.max(12, mw * x.c / x.n), 12, 6); c.fillStyle = BALL[x.b]; c.fill(); }
+      ly += 58;
+    }
+    font(500, 20); c.fillStyle = col('--muted');
+    c.fillText(`Areas completed: ${s.areasDone} of ${s.areaTotal}`, mx, ly + 8);
+
+    // footer
+    const url = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (url) { font(400, 18); c.fillStyle = col('--muted'); c.fillText(url, 64, H - 48); }
+  }
+
+  async function renderShare() {
+    try { await Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('400 20px "Bricolage Grotesque"')]); } catch { /* system font */ }
+    drawShare($('#share-canvas'));
+  }
+  const canvasBlob = () => new Promise(res => $('#share-canvas').toBlob(res, 'image/png'));
+
+  function bindShare() {
+    const dlg = $('#share');
+    const say = (msg, bad) => { const el = $('#s-status'); el.textContent = msg; el.classList.toggle('bad', !!bad); };
+    const FILE = 'cobblemon-odyssey-pokeloot.png';
+
+    $('#open-share').addEventListener('click', async () => {
+      say('');
+      $('#share-name').value = playerName;
+      dlg.showModal();
+      await renderShare();
+      try {
+        const probe = new File([new Blob(['x'], { type: 'image/png' })], FILE, { type: 'image/png' });
+        $('#s-share').hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }));
+      } catch { $('#s-share').hidden = true; }
+    });
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+
+    $('#share-name').addEventListener('input', ev => {
+      playerName = ev.target.value.slice(0, 24);
+      try { localStorage.setItem(NAME_KEY, playerName); } catch {}
+      renderShare();
+    });
+
+    $('#s-download').addEventListener('click', async () => {
+      const blob = await canvasBlob();
+      if (!blob) return say('Could not make the image in this browser. Use Copy as text instead.', true);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = FILE;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say('Image downloaded.');
+    });
+    $('#s-copy-image').addEventListener('click', async () => {
+      try {
+        const blob = await canvasBlob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        say('Image copied. Paste it into your chat.');
+      } catch { say('This browser would not copy the image. Use Download image instead.', true); }
+    });
+    $('#s-copy-text').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shareText()); say('Text copied. Paste it into your chat.'); }
+      catch { say('This browser would not copy the text.', true); }
+    });
+    $('#s-share').addEventListener('click', async () => {
+      try {
+        const blob = await canvasBlob();
+        await navigator.share({ files: [new File([blob], FILE, { type: 'image/png' })], text: shareText() });
+      } catch (err) { if (err && err.name !== 'AbortError') say('Sharing did not work. Use Download image instead.', true); }
+    });
+  }
+
+  bindBackup();
+  bindShare();
+
   render(false);
 })();
