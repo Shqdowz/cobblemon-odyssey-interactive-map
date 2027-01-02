@@ -17,8 +17,8 @@ window.POKELOOT_CATEGORIES = {
   "Training": [
     "Brave Mint", "Calcium", "Carbos", "Clever Feather", "Clever Mochi", "Genius Feather", "Genius Mochi", "Gentle Mint",
     "Hasty Mint", "Health Feather", "Health Mochi", "HP Up", "Iron", "Lax Mint", "Lonely Mint", "Mild Mint",
-    "Muscle Feather", "Muscle Mochi", "Naughty Mint", "Plain Red Aprijuice", "PP Max", "PP Up", "Protein", "Rare Candy",
-    "Rash Mint", "Resist Feather", "Resist Mochi", "Serious Mint", "Swift Feather", "Swift Mochi", "Zinc",
+    "Muscle Feather", "Muscle Mochi", "Naive Mint", "Naughty Mint", "Plain Red Aprijuice", "PP Max", "PP Up", "Protein", "Rare Candy",
+    "Rash Mint", "Resist Feather", "Resist Mochi", "Sassy Mint", "Serious Mint", "Swift Feather", "Swift Mochi", "Zinc",
   ],
   "Evolution": [
     "Alakazite", "Auspicious Armor", "Cracked Pot", "Dawn Stone", "Deep Sea Tooth", "Dragalgite", "Dusk Stone", "Electirizer",
@@ -28,16 +28,16 @@ window.POKELOOT_CATEGORIES = {
   ],
   "Held items": [
     "Ability Shield", "Absorb Bulb", "Adrenaline Orb", "Air Balloon", "Berry Juice", "Big Root", "Binding Band", "Black Belt",
-    "Black Sludge", "Bright Powder", "Cell Battery", "Charcoal Stick", "Covert Cloak", "Dire Hit", "Eject Button", "Eject Pack",
+    "Black Sludge", "Blunder Policy", "Bright Powder", "Cell Battery", "Charcoal Stick", "Covert Cloak", "Dire Hit", "Eject Button", "Eject Pack",
     "Electric Seed", "Everstone", "Eviolite", "Fairy Feather", "Fairy Gem", "Flame Orb", "Float Stone", "Flying Gem", "Focus Band", "Ghost Gem",
-    "Grass Gem", "Ground Gem", "Guard Spec", "Hard Stone", "Ice Gem", "Iron Ball", "Lagging Tail", "Loaded Dice", "Luminous Moss", "Metronome",
-    "Mirror Herb", "Mystic Water", "Never-Melt Ice", "Normal Gem", "Poison Barb", "Poison Gem", "Protective Pads", "Psychic Gem",
+    "Grass Gem", "Ground Gem", "Guard Spec", "Hard Stone", "Ice Gem", "Iron Ball", "Lagging Tail", "Light Clay", "Loaded Dice", "Luminous Moss", "Metronome",
+    "Mirror Herb", "Mystic Water", "Never-Melt Ice", "Normal Gem", "Poison Barb", "Poison Gem", "Power Herb", "Protective Pads", "Psychic Gem",
     "Quick Claw", "Razor Fang", "Rock Gem", "Safety Goggles", "Scope Lens", "Sharp Beak", "Shed Shell", "Silk Scarf", "Silver Powder",
     "Soft Sand", "Soothe Bell", "Spell Tag", "Sticky Barb", "Terrain Extender", "Toxic Orb", "Twisted Spoon", "Utility Umbrella",
     "Wise Glasses", "X Attack", "X Defense", "X Special Attack", "X Special Defense", "X Speed", "Zoom Lens",
   ],
   "TMs": [
-    "Air Cutter", "Air Slash", "Aqua Jet", "Avalanche", "Body Press", "Brave Bird", "Bug Bite", "Bullet Punch", "Bullet Seed",
+    "Air Cutter", "Air Slash", "Aqua Jet", "Aura Sphere", "Avalanche", "Body Press", "Brave Bird", "Bug Bite", "Bullet Punch", "Bullet Seed",
     "Burning Jealousy", "Calm Mind", "Chilling Water", "Confuse Ray", "Confusion", "Cross Poison", "Curse", "Cut", "Darkest Lariat",
     "Dig", "Discharge", "Double Team", "Dragon Pulse", "Dragon Tail", "Dual Wingbeat", "Earthquake", "Eerie Impulse", "Electric Terrain",
     "Fake Out", "Fake Tears", "False Swipe", "Fire Fang", "Fire Pledge", "Fire Punch", "Fire Spin", "Flail", "Flame Charge", "Flash",

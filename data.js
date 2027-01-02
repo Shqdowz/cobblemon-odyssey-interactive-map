@@ -171,6 +171,18 @@ pokeloot: [
     { area: "Energy Sector", coords: [1549, 96, 211], note: "Use the launchers at 1629 86 101 and 1595 140 107 to get on the tree at 1559 102 185. Then jump onto the antenna", loot: "Discharge", ball: "gold" },
     { area: "Energy Sector", coords: [1595, 149, 113], note: "Use the launchers at 1629 86 101 and 1595 140 107", loot: "Eerie Impulse", ball: "gold" },
     
+    { area: "Ferys Passage", coords: [975, 178, -1279], loot: "Hyper Potion" },
+    { area: "Ferys Passage", coords: [1151, 167, -1198], loot: "Revive" },
+    { area: "Ferys Passage", coords: [1203, 126, -1029], loot: "Elixir" },
+    { area: "Ferys Passage", coords: [1226, 196, -1489], loot: "Love Ball" },
+    { area: "Ferys Passage", coords: [1334, 219, -1586], loot: "Dusk Ball" },
+    { area: "Ferys Passage", coords: [1420, 138, -1094], loot: "Light Clay" },
+    { area: "Ferys Passage", coords: [1557, 191, -1605], loot: "Naive Mint" },
+    { area: "Ferys Passage", coords: [1562, 128, -1252], loot: "Superb Remedy" },
+    { area: "Ferys Passage", coords: [1594, 168, -1498], loot: "Full Heal" },
+    { area: "Ferys Passage", coords: [1622, 151, -1284], note: "Entrance at 1566 130 -1173", loot: "Ultra Ball", amount: 3 },
+    { area: "Ferys Passage", coords: [1666, 189, -1400], loot: "Carbos", amount: 2 },
+
     { area: "Fortress of Echoes", coords: [-1475, 101, -929], loot: "Ultra Ball", amount: 3 },
     { area: "Fortress of Echoes", coords: [-1464, 70, -990], loot: "Guard Spec" },
     { area: "Fortress of Echoes", coords: [-1431, 93, -959], loot: "Ultra Ball", amount: 3 },
@@ -291,6 +303,7 @@ pokeloot: [
     { area: "Khazar Quarry", coords: [-1953, 90, -335], loot: "Sandstorm", ball: "gold" },
     { area: "Khazar Quarry", coords: [-1771, 158, -157], loot: "Fling", ball: "gold" },
 
+    { area: "Lakita Jungle", coords: [755, 159, -434], loot: "Power Herb" },
     { area: "Lakita Jungle", coords: [756, 79, -644], loot: "Calcium", amount: 2 },
     { area: "Lakita Jungle", coords: [780, 83, -751], loot: "Love Ball" },
     { area: "Lakita Jungle", coords: [926, 155, -387], note: "Teleport to the top at 1219 83 -878; then follow all bridges south", loot: "Ultra Ball", amount: 3 },
@@ -306,6 +319,7 @@ pokeloot: [
     { area: "Lakita Jungle", coords: [1230, 73, -938], loot: "Superb Remedy" },
     { area: "Lakita Jungle", coords: [1336, 70, -572], loot: "Hyper Potion" },
     { area: "Lakita Jungle", coords: [1354, 52, -679], loot: "Dive Ball" },
+    { area: "Lakita Jungle", coords: [1375, 182, -509], loot: "Sassy Mint" },
     { area: "Lakita Jungle", coords: [1037, 138, -314], note: "Teleport to the top at 1219 83 -878; then follow all bridges south and enter the cave", loot: "Giga Drain", ball: "gold" },
     { area: "Lakita Jungle", coords: [1197, 169, -794], note: "Teleport to the top at 1219 83 -878", loot: "Solar Blade", ball: "gold" },
 
@@ -600,8 +614,10 @@ pokeloot: [
     { area: "Seinokura", coords: [-1702, 167, 2204], loot: "Dusk Stone" },
     { area: "Seinokura", coords: [-1693, 65, 2357], loot: "Full Restore" },
     { area: "Seinokura", coords: [-1680, 132, 2247], loot: "Iron", amount: 2 },
+    { area: "Seinokura", coords: [-1672, 107, 2318], loot: "Revive" },
     { area: "Seinokura", coords: [-1660, 63, 2328], loot: "Max Revive" },
     { area: "Seinokura", coords: [-1589, 117, 2356], loot: "Quick Ball" },
+    { area: "Seinokura", coords: [-1780, 63, 2249], note: "Behind the waterfall at -1806 63 2271", loot: "Aura Sphere", ball: "gold" },
     { area: "Seinokura", coords: [-1717, 132, 2235], loot: "Body Press", ball: "gold" },
 
     { area: "Solsticity", coords: [-1092, 66, 748], loot: "Premier Ball", amount: 3 },
