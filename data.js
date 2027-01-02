@@ -199,6 +199,7 @@ pokeloot: [
     { area: "Frozen Gorge", coords: [-1876, 128, -2086], loot: "Full Heal" },
     { area: "Frozen Gorge", coords: [-1874, 174, -2122], loot: "Ultra Ball", amount: 3 },
     { area: "Frozen Gorge", coords: [-1834, 205, -1970], loot: "Ice Gem" },
+    { area: "Frozen Gorge", coords: [-1826, 134, -1949], loot: "Revive" },
     { area: "Frozen Gorge", coords: [-1818, 151, -2080], loot: "Calcium", amount: 2 },
     { area: "Frozen Gorge", coords: [-1789, 183, -1811], loot: "Hyper Potion" },
     { area: "Frozen Gorge", coords: [-1775, 203, -1933], loot: "Rare Candy", amount: 2 },
